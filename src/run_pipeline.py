@@ -29,6 +29,10 @@ def run_all() -> None:
     (PROCESSED_DATA_DIR / "cleaning_diagnostics.json").write_text(
         json.dumps(cleaned.diagnostics, indent=2), encoding="utf-8"
     )
+    # Persist read-only copy of cost_sheet.json so deployed dashboards don't require dataset/
+    (PROCESSED_DATA_DIR / "cost_params.json").write_text(
+        json.dumps(raw.cost_sheet, indent=2), encoding="utf-8"
+    )
 
     print("[3/6] Computing Q1-Q12 in DuckDB SQL & Python and reconciling...")
     sql_res = execute_sql_questions()

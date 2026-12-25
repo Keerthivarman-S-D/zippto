@@ -4,10 +4,11 @@ from __future__ import annotations
 import plotly.graph_objects as go
 import streamlit as st
 
-from utils import PALETTE, apply_custom_css, load_csv_table, load_diagnostics, style_fig
+from utils import PALETTE, apply_custom_css, load_csv_table, load_diagnostics, require_data_ready, style_fig
 
 st.set_page_config(page_title="Data Quality | Zippto Night Owl", page_icon="🧹", layout="wide")
 apply_custom_css()
+require_data_ready()
 
 st.markdown(
     """

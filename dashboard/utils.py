@@ -17,6 +17,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from src.bootstrap import DataStatus, ensure_data_ready
 from src.config import DUCKDB_PATH, PROCESSED_DATA_DIR, load_cost_sheet
 
 # Crisp executive BI color palette
@@ -108,6 +109,52 @@ def fmt_inr(val: float, decimals: int = 0) -> str:
     if a >= 1e5:
         return f"{sign}₹{a / 1e5:.2f} L"
     return f"{sign}₹{a:,.{decimals}f}"
+
+
+@st.cache_resource(show_spinner="Initializing analytical datasets (runs once per deployment)...")
+def _init_data_once() -> DataStatus:
+    """Run data availability check / one-time build or private-storage fetch once per server."""
+    try:
+        secrets = st.secrets
+    except Exception:
+        secrets = None
+    return ensure_data_ready(secrets=secrets)
+
+
+def require_data_ready() -> DataStatus:
+    """Unified startup guard called by every dashboard page before loading data.
+
+    Displays an actionable Streamlit error and stops cleanly when required artifacts
+    are unavailable — never fabricates data or returns dummy fallback numbers.
+    """
+    status = _init_data_once()
+    if status.ready:
+        return status
+
+    st.error(f"**Dashboard data unavailable:** {status.message}")
+    if status.error_detail:
+        st.code(status.error_detail, language="text")
+
+    if status.missing_processed:
+        with st.expander(f"Missing processed files ({len(status.missing_processed)})", expanded=True):
+            st.code("\n".join(status.missing_processed), language="text")
+
+    if status.missing_raw:
+        with st.expander(f"Missing raw files in dataset/ ({len(status.missing_raw)})"):
+            st.code("\n".join(status.missing_raw), language="text")
+
+    st.info(
+        "**How to fix this:**\n"
+        "- **Streamlit Community Cloud:** Add `ZIPPTO_PROCESSED_BUNDLE_URL` (recommended — fastest startup) "
+        "or `ZIPPTO_DATASET_URL` in *App Settings → Secrets*, pointing to a permitted private storage archive "
+        "(optionally with `ZIPPTO_DATA_AUTH_TOKEN`). Then click **Reboot app**.\n"
+        "- **Local run:** Place the original v1.1 dataset inside `dataset/` and run "
+        "`python -m src.run_pipeline` before launching `streamlit run dashboard/app.py`."
+    )
+    if st.button("Retry data check"):
+        _init_data_once.clear()
+        st.rerun()
+    st.stop()
 
 
 @st.cache_data(show_spinner=False)

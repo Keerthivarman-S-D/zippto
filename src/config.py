@@ -50,12 +50,46 @@ EXPECTED_RAW_FILES = [
     "README.md",
 ]
 
+# Every artifact under data/processed/ required by the 8 Streamlit dashboard pages.
+REQUIRED_PROCESSED_FILES = [
+    "delivered_orders.parquet",
+    "store_nights.parquet",
+    "zippto.duckdb",
+    "cost_params.json",
+    "business_answers.csv",
+    "unit_economics_breakeven.csv",
+    "unit_economics_night_day.csv",
+    "unit_economics_night_segments.csv",
+    "experiment_summary.csv",
+    "experiment_balance.csv",
+    "experiment_weekly.csv",
+    "experiment_city.csv",
+    "spillover_analysis.csv",
+    "spillover_strata.csv",
+    "forecast_daily_history.csv",
+    "forecast_eval.csv",
+    "forecast_holdout_preds.csv",
+    "forecast_next_4w.csv",
+    "forecast_next_4w_weekly.csv",
+    "cleaning_diagnostics.json",
+    "cleaning_summary.csv",
+    "sql_python_reconciliation.csv",
+]
+
 
 def load_cost_sheet() -> Dict[str, float | str]:
-    """Read cost_sheet.json from the raw dataset directory (read-only)."""
-    cost_path = RAW_DATA_DIR / "cost_sheet.json"
-    with cost_path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+    """Read cost parameters from dataset/cost_sheet.json (read-only), or processed copy."""
+    raw_cost_path = RAW_DATA_DIR / "cost_sheet.json"
+    processed_cost_path = PROCESSED_DATA_DIR / "cost_params.json"
+    if raw_cost_path.is_file():
+        with raw_cost_path.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    if processed_cost_path.is_file():
+        with processed_cost_path.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    raise FileNotFoundError(
+        f"Neither {raw_cost_path} nor {processed_cost_path} exists."
+    )
 
 
 def ensure_output_dirs() -> None:

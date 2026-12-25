@@ -5,10 +5,11 @@ import re
 
 import streamlit as st
 
-from utils import apply_custom_css, query_duckdb
+from utils import apply_custom_css, query_duckdb, require_data_ready
 
 st.set_page_config(page_title="Ask the Data | Zippto Night Owl", page_icon="💬", layout="wide")
 apply_custom_css()
+require_data_ready()
 
 st.markdown(
     """

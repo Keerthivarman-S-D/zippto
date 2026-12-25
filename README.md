@@ -131,6 +131,40 @@ streamlit run dashboard/app.py
 
 ## Streamlit Community Cloud Deployment
 
-1. Push the repository (without `dataset/`) to GitHub as `zippto-night-owl-analytics`.
-2. In Streamlit Community Cloud, point to `dashboard/app.py` (Python 3.11+).
-3. *Note:* Because raw `dataset/` and `*.parquet`/`*.duckdb` are gitignored to avoid redistributing raw order-level data, deploy with either (a) pre-built processed artifacts stored in private object storage fetched via Streamlit secrets at startup, or (b) run locally after running `python -m src.run_pipeline`.
+Because the raw dataset (`dataset/`) and large binary artifacts (`*.parquet`, `*.duckdb`) are kept out of the public GitHub repository, **all 8 dashboard pages initialize through a single cached bootstrap guard** (`src/bootstrap.py` + `require_data_ready()` in `dashboard/utils.py`):
+
+1. **Fast path:** If all 22 required files in `data/processed/` exist, the dashboard starts immediately.
+2. **Local raw rebuild:** If `dataset/` contains the original 9 files, the dashboard runs `python -m src.run_pipeline` once and caches the result via `@st.cache_resource`.
+3. **Streamlit Cloud (private storage via Secrets):** Fetches a ZIP archive once per server boot — no raw files committed publicly, no dummy fallback data, and no repeated rebuilds on page refresh.
+
+### Exact Steps to Deploy on Streamlit Community Cloud
+
+1. **Build the processed bundle locally** (contains only processed outputs — zero raw `dataset/` files):
+   ```bash
+   python -m src.run_pipeline
+   python -m src.package_processed_bundle
+   ```
+   This creates `processed_bundle.zip` (gitignored).
+2. **Upload `processed_bundle.zip` to permitted private storage** (e.g., AWS S3 presigned URL, GCS, Cloudflare R2, or a private GitHub Release asset).
+3. **Deploy the app on Streamlit Community Cloud:**
+   - Repository: `Keerthivarman-S-D/zippto`
+   - Branch: `main`
+   - Main file path: `dashboard/app.py`
+4. **Configure App Settings → Secrets** (see [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example)):
+   ```toml
+   # Option A (Recommended — fastest startup):
+   ZIPPTO_PROCESSED_BUNDLE_URL = "https://your-private-storage.example.com/processed_bundle.zip"
+
+   # Option B (Alternative — downloads raw ZIP and runs the pipeline once on startup):
+   # ZIPPTO_DATASET_URL = "https://your-private-storage.example.com/zippto_dataset.zip"
+
+   # Optional Bearer token if your storage URL requires authorization:
+   # ZIPPTO_DATA_AUTH_TOKEN = "your-token-here"
+   ```
+5. Click **Reboot app**. If secrets are missing or a download fails, every dashboard page displays a clear error listing the exact missing files and setup steps instead of crashing or showing fabricated numbers.
+
+### Required Artifacts (`REQUIRED_PROCESSED_FILES` in `src/config.py`)
+
+- Binary/DB: `delivered_orders.parquet`, `store_nights.parquet`, `zippto.duckdb`
+- Config/JSON: `cost_params.json` *(copied from `dataset/cost_sheet.json` so Page 3 never requires `dataset/`)*, `cleaning_diagnostics.json`
+- Summary CSVs (17 files): `business_answers.csv`, `unit_economics_*.csv`, `experiment_*.csv`, `spillover_*.csv`, `forecast_*.csv`, `cleaning_summary.csv`, `sql_python_reconciliation.csv`

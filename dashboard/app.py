@@ -15,6 +15,7 @@ from utils import (
     load_delivered,
     load_store_nights,
     render_global_filters,
+    require_data_ready,
     style_fig,
 )
 
@@ -25,6 +26,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 apply_custom_css()
+require_data_ready()
 
 delivered = load_delivered()
 store_nights = load_store_nights()
