@@ -1,0 +1,6 @@
+pre_freq_band,night_adopters,non_adopters,adopter_pre_day,non_adopter_pre_day,adopter_post_day,non_adopter_post_day,adopter_delta,non_adopter_delta,did_diff,p_value
+0 orders,1193,4563,0.0,0.0,1.212,1.279,1.212,1.279,-0.067,0.1579
+1-2 orders,2998,11166,1.497,1.481,2.201,2.213,0.704,0.732,-0.028,0.4735
+3-5 orders,2894,10633,3.821,3.825,3.677,3.716,-0.144,-0.109,-0.035,0.4969
+6-10 orders,1589,5619,7.319,7.365,5.944,5.926,-1.375,-1.439,0.064,0.476
+11+ orders,294,1051,12.918,13.018,9.218,9.684,-3.701,-3.334,-0.367,0.1554

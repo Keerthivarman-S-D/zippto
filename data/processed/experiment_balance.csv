@@ -1,0 +1,7 @@
+check,free_delivery,control,test,p_value,balanced
+Sample Ratio Mismatch (50/50 split),"21,098 (50.23%)","20,902 (49.77%)",Chi-square goodness of fit,0.3389,True
+City distribution balance,4 cities (chi2=2.41),4 cities,Chi-square independence,0.4925,True
+Account tenure (days before launch),253.617,256.569,Welch's t-test,0.0088,False
+Pre-launch orders (Weeks 1-8),3.408,3.414,Welch's t-test,0.8257,True
+"Pre-launch GMV (INR, Weeks 1-8)",1961.779,1972.911,Welch's t-test,0.5337,True
+"Pre-launch CM (INR, Weeks 1-8)",331.398,333.569,Welch's t-test,0.4845,True

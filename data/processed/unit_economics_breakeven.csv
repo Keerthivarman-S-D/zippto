@@ -1,0 +1,6 @@
+city,current_orders_per_store_night,var_cm_per_order,fixed_cost_per_store_night,breakeven_orders_per_store_night,volume_gap_pct,current_aov,breakeven_aov_at_current_vol,current_avg_delivery_fee,breakeven_delivery_fee,current_cm_per_order,total_night_cm
+Hyderabad,22.59,49.65,2300.0,46.32,105.0,478.21,720.84,11.89,64.03,-52.14,-263896.17
+Gurugram,23.39,47.68,2300.0,48.23,106.2,471.39,707.1,11.38,62.04,-50.65,-265379.95
+Mumbai,40.06,48.01,2300.0,47.91,19.6,472.94,516.7,11.33,20.74,-9.41,-84421.58
+Bengaluru,44.96,49.39,2300.0,46.57,3.6,477.32,485.55,11.75,13.51,-1.77,-17815.72
+ALL CITIES (Night),32.75,48.71,2300.0,47.22,44.2,475.08,575.19,11.58,33.1,-21.52,-631513.43

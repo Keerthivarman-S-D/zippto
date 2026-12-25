@@ -1,0 +1,4 @@
+model,holdout_days,mae,rmse,mape_pct,selected
+Ridge Regression (Trend + DoW),14,23.23,26.59,4.54,True
+"Holt-Winters (Add, s=7)",14,23.6,26.7,4.61,False
+Seasonal Naive (7d lag),14,19.36,27.33,3.91,False

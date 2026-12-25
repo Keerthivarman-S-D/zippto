@@ -1,0 +1,5 @@
+analysis,group_a_label,group_a_mean,group_b_label,group_b_mean,difference,p_value,significant_005,note
+Causal ITT (Free Delivery vs Control) — Post-launch day orders,free_delivery,3.4539,control,3.4213,0.0326,0.2752,False,Randomized comparison; eliminates self-selection bias.
+Causal ITT DiD (Free Delivery vs Control) — Delta day orders,free_delivery,0.0464,control,0.0072,0.0392,0.1252,False,Randomized difference-in-differences (post - pre daytime orders).
+Observational Baseline — Pre-launch day orders (selection check),night_adopter,3.4539,non_adopter,3.3991,0.0548,0.1302,False,Tests whether heavier existing customers self-select into night delivery.
+Observational DiD (Adopters vs Non-Adopters) — Delta day orders,night_adopter,-0.0148,non_adopter,0.0382,-0.053,0.0889,False,Subject to selection bias; compare against randomized ITT check above.

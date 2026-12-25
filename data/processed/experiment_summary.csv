@@ -1,0 +1,11 @@
+metric,free_delivery,control,abs_diff,pct_lift,ci_95_low,ci_95_high,boot_ci_low,boot_ci_high,p_value,statistically_significant,test
+Night conversion rate (%),21.5281,21.175,0.3531,1.67,-0.4307,1.1369,,,0.3772794577213917,False,Chi-square / 2-prop z-test
+Night orders per assigned user (ITT),0.7467,0.6501,0.0966,14.85,0.067,0.1262,0.0679,0.126,1.6609750493178342e-10,True,Welch's t-test + Bootstrap
+Night orders per night buyer (freq),3.4685,3.0703,0.3982,12.97,0.3291,0.4674,,,2.171146144308199e-29,True,Welch's t-test (conditional)
+Night GMV per assigned user (INR),355.0855,308.5141,46.5714,15.1,32.0306,61.1122,,,3.4732845146968095e-10,True,Welch's t-test
+Night CM per assigned user (INR),-24.5768,-5.4058,-19.1711,354.64,-20.5,-17.8421,-20.4294,-17.8965,4.88099262737146e-174,True,Welch's t-test + Bootstrap
+Day orders per assigned user (ITT),3.4539,3.4213,0.0326,0.95,-0.026,0.0912,,,0.2751700305902763,False,Welch's t-test
+Total orders per assigned user (Night+Day),4.2006,4.0714,0.1292,3.17,0.0635,0.1949,,,0.00011548372926808859,True,Welch's t-test
+"Total CM per assigned user (Night+Day, INR)",311.9727,326.1314,-14.1587,-4.34,-20.3886,-7.9288,-20.1897,-8.4417,8.427710265103089e-06,True,Welch's t-test + Bootstrap
+"Night AOV (INR, order-level)",475.5359,474.5427,0.9932,0.21,-4.1892,6.1756,,,0.7071809123366706,False,Welch's t-test (order-level)
+"Night CM per order (INR, order-level)",-32.9137,-8.3149,-24.5987,295.84,-25.8884,-23.3091,,,9.307166993743072e-299,True,Welch's t-test (order-level)

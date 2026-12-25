@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Raw dataset (keep out of public repo unless redistribution license explicitly permits)
+dataset/
+*.zip
+
+# Local processed artifacts / large binary DBs (regenerated via python -m src.run_pipeline)
+data/processed/*.parquet
+data/processed/*.duckdb
+data/processed/*.duckdb.wal
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.toml
+.streamlit/secrets.toml
+
+# OS files
+.DS_Store
+Thumbs.db
