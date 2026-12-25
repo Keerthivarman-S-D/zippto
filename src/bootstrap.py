@@ -13,9 +13,11 @@ Raw files in ``dataset/`` are never modified. No dummy or hardcoded fallback dat
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from dataclasses import dataclass, field
@@ -64,8 +66,96 @@ def _safe_extract_zip(zip_path: Path, dest_dir: Path) -> None:
         zf.extractall(dest_dir)
 
 
+def _extract_gdrive_file_id(url: str) -> Optional[str]:
+    """Return the Google Drive file ID if ``url`` is a Google Drive file link, else None.
+
+    Supports both common formats:
+      - ``https://drive.google.com/file/d/<FILE_ID>/view`` (with optional query params)
+      - ``https://drive.google.com/uc?export=download&id=<FILE_ID>`` (and ``open?id=``)
+    """
+    parsed = urllib.parse.urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if host not in {"drive.google.com", "drive.usercontent.google.com", "docs.google.com"}:
+        return None
+
+    m = re.search(r"/file/d/([a-zA-Z0-9_-]+)", parsed.path)
+    if m:
+        return m.group(1)
+
+    qs = urllib.parse.parse_qs(parsed.query)
+    if "id" in qs and qs["id"]:
+        return qs["id"][0]
+
+    return None
+
+
+def _looks_like_html(path: Path) -> bool:
+    """Return True if the start of ``path`` appears to be an HTML page instead of binary ZIP."""
+    try:
+        head = path.read_bytes()[:512].lstrip().lower()
+    except OSError:
+        return False
+    return head.startswith((b"<!doctype html", b"<html", b"<!--")) or b"<html" in head or b"<body" in head
+
+
+def _validate_zip_archive(zip_path: Path, source_url: str) -> None:
+    """Verify downloaded file is a real ZIP before extraction; raise actionable error if not."""
+    is_gdrive = _extract_gdrive_file_id(source_url) is not None
+    if not zip_path.is_file() or zip_path.stat().st_size == 0:
+        raise ValueError("Downloaded archive is empty (0 bytes). Verify the URL and file permissions.")
+
+    if not zipfile.is_zipfile(zip_path):
+        if _looks_like_html(zip_path):
+            if is_gdrive:
+                raise ValueError(
+                    "Google Drive returned an HTML page instead of a ZIP file. "
+                    "Make sure the file sharing permission is set to 'Anyone with the link' (Viewer), "
+                    "the link points to the ZIP file itself (not a folder), and virus-scan confirmation is bypassed."
+                )
+            raise ValueError(
+                "The configured URL returned an HTML page instead of a valid ZIP archive. "
+                "Verify the link points directly to a publicly accessible ZIP file."
+            )
+        raise ValueError(
+            "Downloaded file is not a valid or complete ZIP archive (malformed ZIP). "
+            "Verify the uploaded bundle is intact and re-try."
+        )
+
+
+def _download_from_gdrive(file_id: str, dest: Path) -> None:
+    """Download a Google Drive file reliably using ``gdown`` (handles large-file confirm tokens)."""
+    try:
+        import gdown
+    except ImportError as exc:
+        raise ImportError(
+            "Package `gdown` is required for Google Drive downloads. Install it with `pip install gdown`."
+        ) from exc
+
+    try:
+        result = gdown.download(id=file_id, output=str(dest), quiet=True)
+    except Exception as exc:
+        # Handle gdown DownloadError / FileURLRetrievalError with actionable sharing guidance
+        if type(exc).__module__.startswith("gdown"):
+            raise ValueError(
+                "Google Drive download failed via gdown. Make sure the file sharing permission "
+                "is set to 'Anyone with the link' (Viewer) and that the ID points to the ZIP file itself."
+            ) from exc
+        raise
+
+    if result is None or not dest.is_file() or dest.stat().st_size == 0:
+        raise ValueError(
+            "Google Drive download failed via gdown. Confirm the file exists and is shared as "
+            "'Anyone with the link' (Viewer) so it can be downloaded without login."
+        )
+
+
 def _download_file(url: str, dest: Path, auth_token: Optional[str] = None, timeout: int = 180) -> None:
-    """Download a file from HTTPS/HTTP URL with optional Bearer auth header."""
+    """Download a file from Google Drive (via gdown) or standard HTTP/HTTPS URL."""
+    gdrive_id = _extract_gdrive_file_id(url)
+    if gdrive_id:
+        _download_from_gdrive(gdrive_id, dest)
+        return
+
     headers = {"User-Agent": "zippto-night-owl-dashboard/1.0"}
     if auth_token:
         headers["Authorization"] = f"Bearer {auth_token}"
@@ -174,9 +264,10 @@ def ensure_data_ready(
                     archive = tmp_path / "processed_bundle.zip"
                     extract_dir = tmp_path / "extracted"
                     _download_file(proc_url, archive, auth_token=auth_token)
+                    _validate_zip_archive(archive, proc_url)
                     _safe_extract_zip(archive, extract_dir)
                     _copy_expected_files(extract_dir, processed_dir, REQUIRED_PROCESSED_FILES)
-            except (urllib.error.URLError, zipfile.BadZipFile, ValueError, OSError) as exc:
+            except (urllib.error.URLError, zipfile.BadZipFile, ValueError, OSError, ImportError) as exc:
                 return DataStatus(
                     ready=False,
                     source="missing",
@@ -208,6 +299,7 @@ def ensure_data_ready(
                     archive = tmp_path / "dataset_bundle.zip"
                     extract_dir = tmp_path / "extracted"
                     _download_file(raw_url, archive, auth_token=auth_token)
+                    _validate_zip_archive(archive, raw_url)
                     _safe_extract_zip(archive, extract_dir)
                     _copy_expected_files(extract_dir, raw_dir, EXPECTED_RAW_FILES)
                 missing_raw_after = get_missing_files(raw_dir, EXPECTED_RAW_FILES)
