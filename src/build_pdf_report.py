@@ -37,22 +37,44 @@ def _safe_inr(text: str) -> str:
 
 
 def _make_table(data: list[list[str]], col_widths: list[float], header_bg=INDIGO, font_size: float = 8.0) -> Table:
-    clean_data = [[_safe_inr(c) for c in row] for row in data]
+    hdr_style = ParagraphStyle(
+        "TblHdr",
+        fontName="Helvetica-Bold",
+        fontSize=font_size,
+        leading=font_size + 2.5,
+        textColor=colors.white,
+    )
+    cell_style = ParagraphStyle(
+        "TblCell",
+        fontName="Helvetica",
+        fontSize=font_size,
+        leading=font_size + 2.8,
+        textColor=DARK,
+    )
+
+    def _fmt_cell(val: str, style: ParagraphStyle) -> Paragraph:
+        # Preserve intentional <br/> breaks while escaping XML special chars safely
+        safe = _safe_inr(val).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        safe = safe.replace("&lt;br/&gt;", "<br/>")
+        return Paragraph(safe, style)
+
+    clean_data = [
+        [_fmt_cell(c, hdr_style) if r_idx == 0 else _fmt_cell(c, cell_style) for c in row]
+        for r_idx, row in enumerate(data)
+    ]
     t = Table(clean_data, colWidths=col_widths, repeatRows=1)
     t.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, 0), header_bg),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), font_size),
                 ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_BG]),
                 ("GRID", (0, 0), (-1, -1), 0.4, GRID),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 5),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
             ]
         )
     )
@@ -174,16 +196,20 @@ def build_pdf(out_path: Path | None = None) -> Path:
     ))
     q_rows = [["ID", "Business Question", "Verified Answer"]]
     for r in ans_df.itertuples():
-        q_rows.append([r.question_id, r.question, r.answer])
-    story.append(_make_table(q_rows, [1.2 * cm, 7.2 * cm, 8.6 * cm], font_size=7.8))
-    story.append(Spacer(1, 0.4 * cm))
+        ans_text = str(r.answer)
+        if r.question_id == "Q2":
+            # Stack the 4 ranked cities cleanly on separate lines inside the table cell
+            ans_text = ans_text.replace(" | ", "<br/>")
+        q_rows.append([r.question_id, r.question, ans_text])
+    story.append(_make_table(q_rows, [1.2 * cm, 7.0 * cm, 8.8 * cm], font_size=7.8))
+    story.append(Spacer(1, 0.35 * cm))
 
     story.append(Paragraph("2. Data Quality &amp; Cleaning Waterfall", h1_s))
-    _add_fig(story, "08_data_cleaning_waterfall.png", width_cm=15.8, caption="Figure 2: Reconciliation from 340,249 raw CSV rows to 316,981 clean delivered orders.", cap_style=cap_s)
+    _add_fig(story, "08_data_cleaning_waterfall.png", width_cm=12.6, caption="Figure 2: Reconciliation from 340,249 raw CSV rows to 316,981 clean delivered orders.", cap_style=cap_s)
     dq_rows = [["ID", "Data Quality Issue", "Affected", "Before -> After"]]
     for r in dq_df.itertuples():
-        dq_rows.append([r.issue_id, r.issue[:52], f"{int(r.rows_affected):,}", f"{int(r.before_count):,} -> {int(r.after_count):,}"])
-    story.append(_make_table(dq_rows, [1.3 * cm, 8.8 * cm, 2.3 * cm, 4.6 * cm], font_size=7.4))
+        dq_rows.append([r.issue_id, r.issue, f"{int(r.rows_affected):,}", f"{int(r.before_count):,} -> {int(r.after_count):,}"])
+    story.append(_make_table(dq_rows, [1.4 * cm, 9.2 * cm, 2.2 * cm, 4.2 * cm], font_size=6.9))
 
     story.append(PageBreak())
 
@@ -236,8 +262,8 @@ def build_pdf(out_path: Path | None = None) -> Path:
     story.append(Paragraph("5. Bonus A: Daytime Spillover Analysis", h1_s))
     sp_rows = [["Analysis", "Group A", "Group B", "Diff", "p-value", "Sig?"]]
     for r in sp_df.itertuples():
-        sp_rows.append([r.analysis[:56], f"{r.group_a_mean:.4f}", f"{r.group_b_mean:.4f}", f"{r.difference:+.4f}", f"{r.p_value:.4f}", "Yes" if r.significant_005 else "No"])
-    story.append(_make_table(sp_rows, [7.6*cm, 2.0*cm, 2.0*cm, 1.9*cm, 2.0*cm, 1.5*cm], font_size=7.3))
+        sp_rows.append([r.analysis, f"{r.group_a_mean:.4f}", f"{r.group_b_mean:.4f}", f"{r.difference:+.4f}", f"{r.p_value:.4f}", "Yes" if r.significant_005 else "No"])
+    story.append(_make_table(sp_rows, [8.2*cm, 1.9*cm, 1.9*cm, 1.8*cm, 1.9*cm, 1.3*cm], font_size=7.1))
     story.append(Spacer(1, 0.3 * cm))
 
     story.append(Paragraph("6. Bonus B: Four-Week Night Demand Forecast (Weeks 17-20)", h1_s))
