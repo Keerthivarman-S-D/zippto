@@ -55,4 +55,4 @@ Post-launch breakdown (â‰¥ `2026-09-28 00:00:00 IST`): **29,343 Night** (00:00â€
 
 ## 4. Audit Reproducibility
 
-Every transformation is validated by 15 automated `pytest` tests (`tests/test_cleaning.py`, `tests/test_metrics.py`, `tests/test_reconciliation.py`) and 21 SQL-vs-Python reconciliation checks (max absolute diff `< 0.005` on rounded SQL outputs, `0.0` exact on counts and Net GMV).
+Every transformation is validated by **15 analytics `pytest` tests** (`tests/test_cleaning.py`, `tests/test_metrics.py`, `tests/test_reconciliation.py`) and **21 SQL-vs-Python reconciliation checks** (max absolute diff `< 0.005` on rounded SQL outputs, `0.0` exact on counts and Net GMV). Combined with 15 deployment/bootstrap tests in `tests/test_bootstrap.py`, the full test suite stands at **30/30 passing**.

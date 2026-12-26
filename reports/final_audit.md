@@ -88,3 +88,13 @@ Rather than trusting outputs from `src/` or `data/processed/`, an **independent 
 
 **YES — READY FOR PUBLIC GITHUB PUBLICATION.**  
 All quantitative discrepancies identified by this independent audit have been corrected across prose, PDF, README, and dashboard captions; all tests and smoke checks pass; raw source data remains untouched and excluded from Git; and every assumption and limitation is disclosed transparently.
+
+---
+
+## 8. Post-Audit Updates (25–26 December 2026)
+
+Following the initial audit snapshot above (which passed `15/15` analytics tests), the following deployment and layout improvements were added and verified:
+- **Deployment-safe bootstrap:** Added `src/bootstrap.py`, `src/package_processed_bundle.py`, `.streamlit/secrets.toml.example`, and `data/processed/cost_params.json` (eliminating the hidden `dataset/cost_sheet.json` dependency on Page 3), with `@st.cache_resource` initialization and graceful `st.error` handling across all 8 dashboard pages.
+- **Google Drive support:** Added `gdown>=5.2.0` (`gdown 7.0.1` compatible — no removed `fuzzy=` arg), support for both `/file/d/<ID>/view` and `/uc?export=download&id=<ID>` links, HTML detection, and `zipfile.is_zipfile()` validation before extraction.
+- **Expanded automated tests:** Added `tests/test_bootstrap.py` (+15 tests) → full suite now stands at **30/30 `pytest` passing**.
+- **PDF layout fix:** Wrapped all ReportLab table cells in `Paragraph` objects in `src/build_pdf_report.py`, stacked Q2 city Net GMV lines cleanly, eliminated the Page 3 orphan spillover (clean **5-page** PDF), and removed mid-word truncation in Bonus A labels.

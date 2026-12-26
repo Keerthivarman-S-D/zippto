@@ -12,9 +12,11 @@
 - [x] Build polished 8-page Streamlit dashboard with dynamic global sidebar filters (`dashboard/`)
 - [x] Generate high-DPI static figures (`reports/figures/`)
 - [x] Generate & execute all 5 Jupyter notebooks (`notebooks/01–05_*.ipynb`)
-- [x] Write `data_quality_report.md`, `answers_table.md`, `business_analysis.md`, `cfo_memo.md`, `ai_judgment.md`
-- [x] Generate executive PDF report (`reports/zippto_final_report.pdf`)
-- [x] Pass automated `pytest` suite (`15/15` passing)
-- [x] Smoke-test Streamlit dashboard pages & verify GitHub-ready repo structure
-- [ ] Publish to public GitHub repository (requires user GitHub credentials / remote creation)
-- [ ] Deploy to Streamlit Community Cloud (requires user account + private artifact storage decision)
+- [x] Write `data_quality_report.md`, `answers_table.md`, `business_analysis.md`, `cfo_memo.md`, `ai_judgment.md`, and `final_audit.md`
+- [x] Complete independent final audit & fix all arithmetic/prose discrepancies
+- [x] Generate & visually polish executive PDF report (`reports/zippto_final_report.pdf`, 5 clean pages, wrapped tables)
+- [x] Add deployment-safe bootstrap guard (`src/bootstrap.py`), `cost_params.json`, `gdown` Google Drive support & ZIP validation
+- [x] Pass automated `pytest` suite (`30/30` passing: 15 analytics + 15 bootstrap/deployment)
+- [x] Smoke-test all 8 Streamlit dashboard pages (ready mode + missing-data guard)
+- [x] Publish to public GitHub repository (`https://github.com/Keerthivarman-S-D/zippto`)
+- [ ] Deploy & verify live Streamlit Community Cloud URL (configure `ZIPPTO_PROCESSED_BUNDLE_URL` secret + reboot app)

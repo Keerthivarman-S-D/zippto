@@ -52,10 +52,15 @@ zippto/
 │   ├── generate_figures.py     # High-DPI static charts
 │   ├── generate_notebooks.py   # Generates & executes all 5 Jupyter notebooks
 │   ├── build_pdf_report.py     # Executive PDF generator
+│   ├── bootstrap.py            # Deployment-safe data guard & gdown/HTTP bundle fetcher
+│   ├── package_processed_bundle.py # Builds processed_bundle.zip for private storage
 │   └── run_pipeline.py         # Single-command end-to-end runner
+├── .streamlit/
+│   ├── config.toml             # Streamlit theme & server config
+│   └── secrets.toml.example    # Placeholder secrets template (never commit real secrets)
 ├── dashboard/
 │   ├── app.py                  # Executive Overview + global sidebar filters
-│   ├── utils.py                # Cached loaders, filters, Plotly theme, DuckDB runner
+│   ├── utils.py                # Cached loaders, bootstrap guard, filters, Plotly theme, DuckDB runner
 │   └── pages/                  # 7 analytical subpages (incl. Bonus C Ask the Data)
 ├── notebooks/                  # 5 executed Jupyter notebooks (01–05)
 ├── reports/
@@ -64,9 +69,10 @@ zippto/
 │   ├── business_analysis.md
 │   ├── cfo_memo.md
 │   ├── ai_judgment.md
+│   ├── final_audit.md
 │   ├── figures/
 │   └── zippto_final_report.pdf
-├── tests/                      # 15 automated pytest checks
+├── tests/                      # 30 automated pytest checks (15 analytics + 15 bootstrap/deployment)
 ├── requirements.txt
 ├── PROJECT_STATUS.md
 └── .gitignore
@@ -111,7 +117,7 @@ python -m src.generate_figures
 python -m src.generate_notebooks
 python -m src.build_pdf_report
 
-# 4. Run automated validation suite (15 tests)
+# 4. Run automated validation suite (30 tests)
 pytest -v
 
 # 5. Launch the interactive 8-page Streamlit dashboard
@@ -125,7 +131,7 @@ streamlit run dashboard/app.py
 - **Timezone-first cleaning:** Standardize 13 raw city spellings and convert `102,224` UTC (`legacy_pos`) timestamps to IST (`Asia/Kolkata`) *before* deduplicating — catching **3,702 duplicate `order_id`s** instead of just 1,133 exact duplicates and fixing **15,484** midnight-window classification errors.
 - **Parent-linked refunds:** Every refund carries an exact **+6 hour (+360 min)** lag; linking via `-R` strip prevents **4,303** refunds from crossing Night/Day boundaries, **33** from crossing the launch cutoff, and **16 phantom zero-order store-nights** on `2026-11-23`.
 - **Dual-engine reconciliation:** All 21 checks between DuckDB SQL (`sql/business_questions.sql`) and Pandas Python (`src/metrics.py`) pass with exact agreement.
-- **Full deliverables:** See [`reports/cfo_memo.md`](reports/cfo_memo.md), [`reports/answers_table.md`](reports/answers_table.md), [`reports/data_quality_report.md`](reports/data_quality_report.md), [`reports/business_analysis.md`](reports/business_analysis.md), [`reports/ai_judgment.md`](reports/ai_judgment.md), and [`reports/zippto_final_report.pdf`](reports/zippto_final_report.pdf).
+- **Full deliverables:** See [`reports/cfo_memo.md`](reports/cfo_memo.md), [`reports/answers_table.md`](reports/answers_table.md), [`reports/data_quality_report.md`](reports/data_quality_report.md), [`reports/business_analysis.md`](reports/business_analysis.md), [`reports/ai_judgment.md`](reports/ai_judgment.md), [`reports/final_audit.md`](reports/final_audit.md), and [`reports/zippto_final_report.pdf`](reports/zippto_final_report.pdf).
 
 ---
 
@@ -161,6 +167,7 @@ Because the raw dataset (`dataset/`) and large binary artifacts (`*.parquet`, `*
    # Optional Bearer token if your storage URL requires authorization:
    # ZIPPTO_DATA_AUTH_TOKEN = "your-token-here"
    ```
+   *Google Drive links* (`https://drive.google.com/file/d/<FILE_ID>/view` or `https://drive.google.com/uc?export=download&id=<FILE_ID>`) are downloaded automatically via `gdown` when shared as **Anyone with the link (Viewer)**. All downloaded archives are validated with `zipfile.is_zipfile()` and zip-slip checked before extraction.
 5. Click **Reboot app**. If secrets are missing or a download fails, every dashboard page displays a clear error listing the exact missing files and setup steps instead of crashing or showing fabricated numbers.
 
 ### Required Artifacts (`REQUIRED_PROCESSED_FILES` in `src/config.py`)

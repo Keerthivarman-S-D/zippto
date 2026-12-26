@@ -17,10 +17,11 @@ This document transparently explains where AI assisted in the Zippto Night Owl p
 Every business figure was cross-checked through **multiple independent paths**:
 
 1. **Dual-Engine Reconciliation (DuckDB SQL vs Pandas Python):** All 12 business questions (21 distinct numeric assertions including per-city Q2 Net GMV) were computed independently in DuckDB SQL (`sql/business_questions.sql`) and pure Pandas (`src/metrics.py`). All 21 checks passed (`sql_python_reconciliation.csv`, max diff `< 0.005` solely from `ROUND(..., 2)` in SQL; exact `0.0` on row counts and Net GMV).
-2. **Automated `pytest` Suite (15 tests passing):**
+2. **Automated `pytest` Suite (30 tests passing: 15 analytics + 15 deployment/bootstrap):**
    - `tests/test_cleaning.py`: raw file presence, unique `order_id`s across all status tables, zero test orders remaining, canonical 4 cities only, strict IST Night/Day partitioning, zero null `delivered_minutes` on delivered rows, exact refund sum reconciliation, zero over-refunds, and complete 896-row store-night spine.
    - `tests/test_metrics.py`: exact `cost_sheet.json` formula check row-by-row, full fixed-cost allocation check (`₹20,60,800`), 42,000 unique experiment users, and valid forecast interval ordering (`lower_95 ≤ forecast ≤ upper_95`).
    - `tests/test_reconciliation.py`: SQL vs Python pass flag, all 12 SQL queries execute non-empty, and Night/Day vs City vs Hourly totals reconcile identically.
+   - `tests/test_bootstrap.py`: deployment-safe missing-file checks, cache fast path, `cost_params.json` fallback, zip-slip protection, `gdown` Google Drive URL parsing & download handling, HTML error detection, and malformed ZIP rejection.
 3. **Referential & Boundary Checks:** Verified 0 orphan `customer_id`/`store_id`/`rider_id` keys, 0 cross-table city mismatches, 0 orders placed before customer `signup_date`, 0 night orders at `night_enabled=False` stores, and 100% alignment between `source_system='legacy_pos'` and trailing `'Z'` UTC suffix.
 4. **Counterfactual & Sensitivity Checks:** Explicitly stress-tested refund accounting (`cost_sheet.json` primary vs lost 22% margin vs 100% full refund absorbed) and post-novelty Week 8 fee-restoration math rather than relying solely on the 8-week average.
 
